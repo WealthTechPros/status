@@ -1,7 +1,7 @@
 url: https://trust.wealthtechpros.com/api/health/deep
-status: down
-code: 530
-responseTime: 35
-lastUpdated: 2026-11-29T05:27:45.394Z
+status: up
+code: 200
+responseTime: 1426
+lastUpdated: 2026-11-29T05:37:39.798Z
 startTime: 2026-08-06T06:38:35.888Z
 generator: Upptime <https://github.com/upptime/upptime>
