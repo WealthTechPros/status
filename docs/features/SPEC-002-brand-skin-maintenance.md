@@ -11,18 +11,14 @@ questions: [QD-02]
 ## Business intent
 
 Moves **SM-4** (brand-skin fidelity): the public page renders with WTP navy/Raleway
-branding, not the stock Upptime template, and that skin survives every weekly Upptime
-template auto-sync without manual re-application. Upptime's `update-template.yml`
-overwrites `.github/**/*` files matching its own template set — a brand-skin mechanism
-that lives inside that overwritten set would silently revert every week.
+branding and retains that skin through reviewed Upptime template upgrades.
 
 ## User story
 
 As anyone landing on `status.wealthtechpros.com`, I want the page to look like a
 WTP-operated surface (navy background, Raleway type, WTP logo/favicon) so that it reads
 as an authoritative, owned status page rather than a generic open-source template — and
-as the maintainer, I want that to keep being true after Upptime's automatic template
-updates, without a recurring manual fix-up task.
+as the maintainer, I want that to keep being true after Upptime template upgrades.
 
 ## Data model
 
@@ -37,12 +33,9 @@ updates, without a recurring manual fix-up task.
 
 ## Contract
 
-- `assets/**` changes trigger `site.yml`'s `Static Site CI` (push-path trigger already
-  wired in the stock template — no repo-specific change needed there).
-- Any workflow that must *not* be overwritten by `update-template.yml` (e.g.
-  `wtp-graphs.yml`, the canvas source-build workaround) must use a filename outside
-  the stock Upptime template's own filename set (see ADR-0001) — this is the mechanism
-  that makes the brand-skin's supporting infra sync-safe.
+- `assets/**` changes on `master` trigger `wtp-status-pages.yml`.
+- Review Upptime template upgrades in PRs and preserve WTP-owned workflows
+  with filenames outside the stock template set (see ADR-0001).
 
 ## Acceptance criteria
 
@@ -55,12 +48,11 @@ Feature: Brand skin maintenance
     Then the page uses the navy theme, Raleway type, WTP logo and favicon
       And no stock Upptime template branding is visible
 
-  Scenario: Upptime's weekly template sync runs
-    Given update-template.yml runs its scheduled weekly sync
-    When it overwrites .github/**/* files matching the stock template set
-    Then wtp-graphs.yml and any other repo-specific workflow survive unchanged
-      And the brand-skin assets and .upptimerc.yml status-website: block are untouched
-      because neither lives inside the synced .github/**/* set
+  Scenario: A template upgrade preserves WTP publishing
+    Given an Upptime template upgrade is proposed in a pull request
+    When the workflow ownership check runs
+    Then it rejects restored stock Setup, Site and Update Template workflows
+      And the review verifies the brand assets and status-website configuration
 
   Scenario: An asset URL is added to customHeadHtml
     Given a new font or stylesheet needs to be preloaded or linked
@@ -80,10 +72,8 @@ Feature: Brand skin maintenance
 - **Brand token drift.** If `wtp-org/brand-assets/tokens.json` changes (new palette,
   font), the copied assets here go stale silently — there's no automated sync back to
   the source kit today (see QD-02).
-- **Upptime major-version template changes.** A future Upptime template restructuring
-  could change which files count as "the template set" that `update-template.yml`
-  overwrites — re-verify the sync-safe filename convention (ADR-0001) after any Upptime
-  version bump that changes `.templaterc.json` behaviour.
+- **Upptime major-version template changes.** Review upstream template layout
+  changes, including any changes to which filenames the template owns.
 
 ## Dependencies
 
@@ -98,20 +88,11 @@ Feature: Brand skin maintenance
 
 ## Scenarios
 
-### S1 — Repo-specific workflow survives template sync
+### S1 — Repo-specific publishing survives a template upgrade
 
-Given `wtp-graphs.yml` exists with a filename outside the stock Upptime template set
-When `update-template.yml` runs its sync
-Then `wtp-graphs.yml` is present and unchanged after the sync completes
-
-```typescript
-// tests/brand-skin.spec.test.ts — companion to spec S1 above
-test.skip('S1 — wtp-graphs.yml survives template sync', () => {
-  // not yet built: requires either a recorded fixture of a template-sync run's diff,
-  // or a dry-run mode against .templaterc.json's file list — neither exists today.
-  // TODO: fill in the real assertion once a sync-diff fixture is captured.
-});
-```
+The Pages workflow checks for stock workflow filenames and legacy publishing
+with `scripts/check-status-workflow-ownership.sh`. Review proposed upgrades
+to verify the WTP-owned publication, setup and graph workflows are preserved.
 
 ### S2 — customHeadHtml URLs are fully qualified
 

@@ -61,15 +61,13 @@ seeding closes that gap, in place, without changing behaviour.
 | SM-1 | Real outages on a monitored endpoint produce an auto-opened incident issue within one check cycle (currently 5 min per `uptime.yml`) | Working as designed since setup; no measured miss on file | Zero missed real outages (verified against product-repo incident history each quarter) |
 | SM-2 | False-alarm rate: incidents auto-opened for a monitor that was never actually down (auth-gate/gateway quirks, never-deployed hosts) | 1 known historical false alarm (Platform Automation Proxy, wtp-org#53, since removed) | Zero new false alarms per quarter; every gateway/auth quirk gets an `expectedStatusCodes` fix or a documented decision, not a silent re-open |
 | SM-3 | Monitor-list accuracy: every monitored URL corresponds to a currently-live production endpoint, and every live production endpoint the org depends on has a monitor | 14 active monitors, 2 explicitly-deferred (documented in `.upptimerc.yml` comments) | Reviewed at each new product's Cloudflare DNS cutover (`wtp-org/infra/cloudflare`) — new live subdomain gets a monitor within the same sprint |
-| SM-4 | Brand-skin fidelity: the public page renders with WTP navy/Raleway branding, not the stock Upptime template | Brand skin live (`assets/wtp-status.css` + Raleway woff2 + logo/favicon) | Brand skin survives every Upptime template auto-sync (`update-template.yml`) without manual re-application |
+| SM-4 | Brand-skin fidelity: the public page renders with WTP navy/Raleway branding, not the stock Upptime template | Brand skin live (`assets/wtp-status.css` + Raleway woff2 + logo/favicon) | Brand skin survives reviewed Upptime template upgrades |
 
 ## Constraints
 
-- **Template auto-sync.** Upptime's `update-template.yml` overwrites `.github/**/*` files
-  that match its own template set weekly. Any repo-specific workflow (e.g.
-  `wtp-graphs.yml`) must live *outside* that overwritten set or be re-applied after each
-  sync — this is already handled (see ADR-0001) but is a standing constraint on any
-  future workflow change.
+- **Template ownership.** Review upstream template upgrades in a PR. Keep
+  WTP-owned workflow filenames outside the Upptime template set and preserve
+  the repo-owned Pages and Setup workflows. See ADR-0001.
 - **No app server, no database.** Everything is static generation + GitHub Actions +
   GitHub Pages. Any capability that needs persistent state beyond git history is out of
   scope for this repo.

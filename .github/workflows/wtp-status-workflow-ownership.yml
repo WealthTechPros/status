@@ -1,0 +1,20 @@
+name: WTP Status workflow ownership
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/**"
+      - "scripts/check-status-workflow-ownership.sh"
+
+permissions:
+  contents: read
+
+jobs:
+  ownership:
+    name: Check status workflow ownership
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: bash scripts/check-status-workflow-ownership.sh
