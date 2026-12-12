@@ -53,9 +53,11 @@ with three deliberate deviations from a stock Upptime install:
 ## Consequences
 
 - Keep repo-specific workflows outside the template file set. Review
-  template upgrades in a PR. A workflow ownership check catches the return
-  of the stock Setup, Site or Update Template workflows and branch-based
-  publishing.
+  template upgrades in a PR. The workflow ownership check rejects the
+  stock Setup, Site and Update Template filenames and inspects parsed job
+  steps for literal `update-template` commands and the peaceiris and
+  JamesIves Pages publishing actions. Review other publishing mechanisms
+  in the PR.
 - **We accept** that this repo has no application code, no test suite in
   the conventional sense, and no deployment pipeline beyond GitHub Pages —
   the SGE artefacts seeded alongside this ADR are deliberately lightweight

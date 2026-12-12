@@ -38,7 +38,7 @@ jobs:
           ref: refs/heads/master
           persist-credentials: false
       - name: Check status workflow ownership
-        run: bash scripts/check-status-workflow-ownership.sh
+        run: ruby scripts/check-status-workflow-ownership.rb
       - name: Read Pages publishing source
         id: source
         shell: bash

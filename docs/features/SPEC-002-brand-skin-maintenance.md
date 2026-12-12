@@ -90,9 +90,10 @@ Feature: Brand skin maintenance
 
 ### S1 — Repo-specific publishing survives a template upgrade
 
-The Pages workflow checks for stock workflow filenames and legacy publishing
-with `scripts/check-status-workflow-ownership.sh`. Review proposed upgrades
-to verify the WTP-owned publication, setup and graph workflows are preserved.
+The Pages workflow checks stock workflow filenames, literal template updater
+commands and known legacy publishing actions with
+`scripts/check-status-workflow-ownership.rb`. Review proposed upgrades to
+verify the repo-owned publication, setup and graph workflows are preserved.
 
 ### S2 — customHeadHtml URLs are fully qualified
 
