@@ -40,9 +40,9 @@ repo exists and what it deliberately does not do.
   own Actions regenerate them).
 - Deferred/excluded monitors are kept as commented-out stanzas with a
   dated reason, not deleted — see `SPEC-001` edge cases.
-- Any repo-specific workflow (like `wtp-graphs.yml`) must use a filename
-  outside Upptime's own template file set, or `update-template.yml`'s
-  weekly sync will delete it — see `ADR-0001`.
+- Use a filename outside Upptime's template set for repo-owned workflows.
+  Review template upgrades in a PR and preserve the custom Pages publisher
+  and Setup workflow. See `ADR-0001`.
 - `customHeadHtml` asset URLs in `.upptimerc.yml` must be fully qualified
   (`https://status.wealthtechpros.com/...`), never root-relative — a
   root-relative href breaks the static-site build (see `SPEC-002` edge

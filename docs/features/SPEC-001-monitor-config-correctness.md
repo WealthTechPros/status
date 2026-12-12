@@ -46,8 +46,8 @@ survives as visible history, not tribal memory.
   checks each URL on a 5-minute cron, writing results to `history/<slug>.yml` and
   `api/<slug>/*.json`.
 - Adding, removing, or changing a monitor is a one-line PR to `.upptimerc.yml` — no other
-  file needs manual editing (README/site tables regenerate on the next `summary.yml` /
-  `site.yml` run).
+  file needs manual editing. The next `wtp-upptime-setup.yml` run regenerates the
+  README and calls `wtp-status-pages.yml` to publish the status page.
 
 ## Acceptance criteria
 

@@ -29,7 +29,7 @@ free.
 ## Decision
 
 Adopt Upptime as-is for uptime monitoring and the public status page,
-with two deliberate deviations from a stock Upptime install:
+with three deliberate deviations from a stock Upptime install:
 
 1. **A repo-specific Graphs CI workflow (`wtp-graphs.yml`)** replaces the
    stock `graphs.yml`, because `npx @upptime/graphs` depends on
@@ -38,22 +38,26 @@ with two deliberate deviations from a stock Upptime install:
    `wtp-graphs.yml` runs on Node 24 and installs the cairo/pango build
    dependencies first, so `canvas@2` compiles from source before the
    generator runs. (It originally pinned Node 20, the last ABI with
-   `canvas@2` prebuilts; moved to Node 24 when Node 20 reached end of life.) It is kept under a filename **outside**
-   Upptime's own template file set specifically so `update-template.yml`'s
-   weekly sync never deletes it — the stock `graphs.yml` is left in place
-   as a harmless no-op rather than removed, so a future upstream fix to
-   `upptime/graphs` is picked up automatically if it lands.
+   `canvas@2` prebuilts; moved to Node 24 when Node 20 reached end of life.)
+   Its filename stays outside Upptime's template set. The stock
+   `graphs.yml` is retained for the existing Setup dispatch.
 2. **A WTP brand skin** (`assets/wtp-status.css` + Raleway fonts + logo/
    favicon, wired via `.upptimerc.yml`'s `status-website:` block) replaces
    the stock Upptime template look, sourced from
    `wtp-org/brand-assets/tokens.json`.
+3. **A repo-owned GitHub Pages publisher** builds the Upptime export from
+   `master` and uploads it as a Pages artifact. It deploys when the Pages
+   source is set to GitHub Actions. The repo-owned Setup workflow keeps
+   the monitor setup steps and calls the same publisher.
 
 ## Consequences
 
-- **We accept** the constraint that any future repo-specific workflow must
-  follow the same "outside the template file set" pattern, or be
-  re-applied after every weekly template sync — this is now a standing
-  rule, not a one-off fix (see `docs/vision.md` Constraints).
+- Keep repo-specific workflows outside the template file set. Review
+  template upgrades in a PR. The workflow ownership check rejects the
+  stock Setup, Site and Update Template filenames and inspects parsed job
+  steps for literal `update-template` commands and the peaceiris and
+  JamesIves Pages publishing actions. Review other publishing mechanisms
+  in the PR.
 - **We accept** that this repo has no application code, no test suite in
   the conventional sense, and no deployment pipeline beyond GitHub Pages —
   the SGE artefacts seeded alongside this ADR are deliberately lightweight

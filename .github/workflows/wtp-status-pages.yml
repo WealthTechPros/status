@@ -11,6 +11,7 @@ on:
   repository_dispatch:
     types: [static_site]
   workflow_dispatch:
+  workflow_call:
 
 permissions: {}
 
@@ -36,6 +37,8 @@ jobs:
         with:
           ref: refs/heads/master
           persist-credentials: false
+      - name: Check status workflow ownership
+        run: ruby scripts/check-status-workflow-ownership.rb
       - name: Read Pages publishing source
         id: source
         shell: bash
@@ -69,7 +72,6 @@ jobs:
         with:
           path: site/status-page/__sapper__/export
 
-  # The existing branch publisher stays enabled until the Actions deployment is verified.
   deploy:
     name: Deploy public status page
     needs: build

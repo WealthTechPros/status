@@ -1,0 +1,57 @@
+name: Setup CI
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - ".upptimerc.yml"
+  repository_dispatch:
+    types: [setup]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  setup:
+    name: Setup Upptime
+    if: github.repository == 'WealthTechPros/status' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: ${{ github.repository }}-${{ github.ref_name }}-upptime
+      cancel-in-progress: false
+    permissions:
+      actions: write
+      contents: write
+      issues: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: refs/heads/master
+          token: ${{ secrets.GH_PAT || github.token }}
+      - name: Update response time
+        uses: upptime/uptime-monitor@1ee67da0e46844c43a496afde156bad5baec401e # v1.42.5
+        with:
+          command: response-time
+        env:
+          GH_PAT: ${{ secrets.GH_PAT || github.token }}
+          SECRETS_CONTEXT: '{}'
+      - name: Update summary in README
+        uses: upptime/uptime-monitor@1ee67da0e46844c43a496afde156bad5baec401e # v1.42.5
+        with:
+          command: readme
+        env:
+          GH_PAT: ${{ secrets.GH_PAT || github.token }}
+      - name: Generate graphs
+        uses: benc-uk/workflow-dispatch@d004979be141727c7a17c28f603e2facc40d0855 # v1
+        with:
+          workflow: Graphs CI
+          token: ${{ secrets.GH_PAT || github.token }}
+
+  publish:
+    name: Build and publish status page
+    needs: setup
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/wtp-status-pages.yml
