@@ -1,0 +1,87 @@
+name: WTP Status Pages
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - "assets/**"
+      - ".github/workflows/wtp-status-pages.yml"
+  schedule:
+    - cron: "0 1 * * *"
+  repository_dispatch:
+    types: [static_site]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: status-pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build Status Pages artifact
+    if: >-
+      github.repository == 'WealthTechPros/status' &&
+      github.ref == 'refs/heads/master' &&
+      !contains(github.event.head_commit.message, '[skip ci]')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      build_type: ${{ steps.source.outputs.build_type }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: refs/heads/master
+          persist-credentials: false
+      - name: Read Pages publishing source
+        id: source
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          build_type="$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)"
+          case "$build_type" in
+            legacy|workflow) ;;
+            *) echo "::error::Unexpected Pages build type '$build_type'"; exit 1 ;;
+          esac
+          echo "build_type=$build_type" >> "$GITHUB_OUTPUT"
+      - name: Generate Upptime site
+        uses: upptime/uptime-monitor@1ee67da0e46844c43a496afde156bad5baec401e # v1.42.5
+        with:
+          command: site
+        env:
+          GH_PAT: ${{ github.token }}
+      - name: Verify export
+        shell: bash
+        working-directory: site/status-page/__sapper__/export
+        run: |
+          for file in index.html 404.html wtp-status.css favicon.svg logo.png raleway-400.woff2 raleway-700.woff2; do
+            if [[ ! -s "$file" ]]; then
+              echo "::error::Missing or empty Pages export file '$file'"
+              exit 1
+            fi
+          done
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site/status-page/__sapper__/export
+
+  # The existing branch publisher stays enabled until the Actions deployment is verified.
+  deploy:
+    name: Deploy public status page
+    needs: build
+    if: needs.build.outputs.build_type == 'workflow'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy GitHub Pages artifact
+        id: deployment
+        uses: actions/deploy-pages@v4
